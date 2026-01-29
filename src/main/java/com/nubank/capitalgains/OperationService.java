@@ -1,24 +1,24 @@
 package com.nubank.capitalgains;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.math.RoundingMode;
 
 public class OperationService {
     public static final BigDecimal TAX_RATE = new BigDecimal("0.20");
-    public static BigDecimal NO_TAX_LIMIT_VALUE = BigDecimal.valueOf(20000.00);
+    public static final BigDecimal NO_TAX_LIMIT_VALUE = new BigDecimal("20000.00");
     private int currentQuantity = 0;
     private BigDecimal weightedAveragePrice = BigDecimal.ZERO;
     private BigDecimal accumulatedLoss = BigDecimal.ZERO;
 
-    public List<Map<String, BigDecimal>> process(List<Operation> operations) {
+    public List<Map<String, BigDecimal>> process(final List<Operation> operations) {
 
-        List<Map<String, BigDecimal>> result = new ArrayList<>();
+        var result = new ArrayList<Map<String, BigDecimal>>();
 
         for (Operation op : operations) {
-            BigDecimal tax = BigDecimal.ZERO;
+            var tax = BigDecimal.ZERO;
 
             switch (op.operationType()) {
 
@@ -33,10 +33,10 @@ public class OperationService {
                 }
 
                 case SELL -> {
-                    BigDecimal totalOperationValue =
+                    var totalOperationValue =
                             op.unitCost().multiply(BigDecimal.valueOf(op.quantity()));
 
-                    BigDecimal profit =
+                    var profit =
                             op.unitCost()
                                     .subtract(weightedAveragePrice)
                                     .multiply(BigDecimal.valueOf(op.quantity()));
@@ -50,7 +50,7 @@ public class OperationService {
 
                         // Deduct past losses
                         if (accumulatedLoss.compareTo(BigDecimal.ZERO) > 0) {
-                            BigDecimal deduction = profit.min(accumulatedLoss);
+                            var deduction = profit.min(accumulatedLoss);
                             profit = profit.subtract(deduction);
                             accumulatedLoss = accumulatedLoss.subtract(deduction);
                         }
@@ -72,15 +72,13 @@ public class OperationService {
         return result;
     }
 
-    private BigDecimal recalculateWeightedAverage(
-            BigDecimal currentAvg,
-            int currentQty,
-            BigDecimal newPrice,
-            int newQty
-    ) {
-        if (currentQty == 0) return newPrice;
+    private BigDecimal recalculateWeightedAverage(final BigDecimal currentAvg, final int currentQty, final BigDecimal newPrice,
+                                                  final int newQty) {
 
-        BigDecimal totalCost =
+        if (currentQty == 0)
+            return newPrice;
+
+        var totalCost =
                 currentAvg.multiply(BigDecimal.valueOf(currentQty))
                         .add(newPrice.multiply(BigDecimal.valueOf(newQty)));
 
